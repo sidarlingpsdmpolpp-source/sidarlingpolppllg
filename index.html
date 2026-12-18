@@ -395,16 +395,18 @@
             <p class="text-[7.5px] font-semibold">SATLINMAS KOTA LUBUK LINGGAU</p>
           </div>
         </div>
-        <div class="flex items-center gap-3 my-auto">
-          <img id="kta-foto" src="./wali-kota.png" crossorigin="anonymous" alt="Foto" class="w-16 h-20 object-cover rounded border-2 border-white bg-slate-200 flex-shrink-0">
-          <div class="flex-1 min-w-0 text-[9px] leading-snug space-y-0.5">
-            <p class="text-amber-300 font-bold text-[10px] truncate" id="kta-nomor">-</p>
-            <p class="font-extrabold text-[11px] truncate" id="kta-nama">-</p>
-            <p id="kta-peran" class="text-blue-100 truncate">-</p>
-            <p id="kta-wilayah" class="text-blue-100 truncate">-</p>
-            <span id="kta-badge" class="inline-block bg-emerald-500 text-white px-2 py-0.5 rounded text-[7.5px] font-bold mt-1">STATUS: AKTIF</span>
+        <div class="flex items-start gap-2.5 my-auto pt-1">
+          <img id="kta-foto" crossorigin="anonymous" alt="Foto" class="w-16 h-20 object-cover rounded border-2 border-white bg-slate-200 flex-shrink-0">
+          <div class="flex-1 min-w-0 text-[8.5px] leading-snug space-y-0.5 pr-1">
+            <p class="text-amber-300 font-bold text-[9.5px] break-words" id="kta-nomor">-</p>
+            <p class="font-extrabold text-[10px] leading-tight break-words" id="kta-nama">-</p>
+            <p id="kta-peran" class="text-blue-100 leading-tight break-words">-</p>
+            <p id="kta-wilayah" class="text-blue-100 leading-tight break-words">-</p>
+            <div class="pt-1.5">
+              <span id="kta-badge" class="inline-block bg-emerald-500 text-white px-2 py-0.5 rounded text-[7px] font-bold">STATUS: AKTIF</span>
+            </div>
           </div>
-          <div id="kta-qrcode" class="bg-white p-1 rounded flex-shrink-0"></div>
+          <div id="kta-qrcode" class="bg-white p-1.5 rounded-md flex-shrink-0 -mt-1 ml-1 shadow-sm"></div>
         </div>
         <div class="text-[7px] text-center border-t border-white/25 pt-1 text-blue-100">
           Berdasarkan Permendagri Nomor 26 Tahun 2020 • Scan QR untuk validasi
@@ -1286,7 +1288,12 @@
     const qrContainer = document.getElementById('kta-qrcode');
     qrContainer.innerHTML = '';
     const verifyUrl = `${API_URL}?verify=${encodeURIComponent(a.nomor_anggota || a.id || '')}`;
-    new QRCode(qrContainer, { text: verifyUrl, width: 58, height: 58 });
+    new QRCode(qrContainer, {
+      text: verifyUrl,
+      width: 68,
+      height: 68,
+      correctLevel: QRCode.CorrectLevel.M
+    });
     document.getElementById('kta-modal').classList.remove('hidden');
   }
 
