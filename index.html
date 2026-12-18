@@ -1,4 +1,4 @@
-html_content = r'''<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
@@ -464,6 +464,54 @@ html_content = r'''<!DOCTYPE html>
   </div>
 </div>
 
+<!-- MODAL REVIEW VERIFIKASI ANGGOTA -->
+<div id="review-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 overflow-y-auto">
+  <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl my-8 space-y-4">
+    <div class="flex justify-between items-center border-b pb-3">
+      <div>
+        <h3 class="text-lg font-bold text-gov">Review Data Personel Linmas</h3>
+        <p id="rev-subtitle" class="text-xs text-slate-500">Periksa kelengkapan data sebelum menyetujui atau menolak.</p>
+      </div>
+      <button onclick="closeReviewModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+    </div>
+
+    <div class="flex flex-col sm:flex-row gap-4">
+      <div class="flex-shrink-0 text-center">
+        <img id="rev-foto" src="./wali-kota.png" alt="Pas Foto" class="w-28 h-36 object-cover rounded-xl border border-slate-200 mx-auto bg-slate-100">
+        <span id="rev-status" class="inline-block mt-2 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">MENUNGGU</span>
+      </div>
+      <div class="flex-1 grid grid-cols-2 gap-2.5 text-xs">
+        <div><span class="text-slate-400 block">Nama Lengkap</span><b id="rev-nama" class="text-slate-800">-</b></div>
+        <div><span class="text-slate-400 block">NIK</span><b id="rev-nik" class="text-slate-800 font-mono">-</b></div>
+        <div><span class="text-slate-400 block">Kategori</span><b id="rev-jenis" class="text-slate-800">-</b></div>
+        <div><span class="text-slate-400 block">Peran / Jabatan</span><b id="rev-peran" class="text-slate-800">-</b></div>
+        <div><span class="text-slate-400 block">Regu</span><b id="rev-regu" class="text-slate-800">-</b></div>
+        <div><span class="text-slate-400 block">Jenis Kelamin</span><b id="rev-jk" class="text-slate-800">-</b></div>
+        <div><span class="text-slate-400 block">Tempat, Tgl Lahir</span><b id="rev-ttl" class="text-slate-800">-</b></div>
+        <div><span class="text-slate-400 block">Pendidikan</span><b id="rev-pendidikan" class="text-slate-800">-</b></div>
+        <div><span class="text-slate-400 block">Pekerjaan</span><b id="rev-pekerjaan" class="text-slate-800">-</b></div>
+        <div><span class="text-slate-400 block">No. HP</span><b id="rev-hp" class="text-slate-800">-</b></div>
+        <div><span class="text-slate-400 block">Wilayah Kerja</span><b id="rev-wilayah" class="text-slate-800">-</b></div>
+        <div><span class="text-slate-400 block">TMT Mulai Kerja</span><b id="rev-tmt" class="text-slate-800">-</b></div>
+        <div class="col-span-2"><span class="text-slate-400 block">Alamat Lengkap (Domisili Real)</span><b id="rev-alamat" class="text-slate-800">-</b></div>
+        <div class="col-span-2 bg-amber-50 border border-amber-200 rounded-lg p-2.5">
+          <span class="text-amber-700 font-semibold block">Alasan / Catatan Pengajuan</span>
+          <span id="rev-alasan" class="text-slate-800">-</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap justify-end gap-2 pt-3 border-t">
+      <button type="button" onclick="closeReviewModal()" class="px-4 py-2 border rounded-lg text-xs font-semibold hover:bg-slate-50">Tutup</button>
+      <button type="button" id="btn-rev-tolak" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold">
+        <i class="fa-solid fa-xmark"></i> Tolak
+      </button>
+      <button type="button" id="btn-rev-setuju" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold">
+        <i class="fa-solid fa-check"></i> Setujui
+      </button>
+    </div>
+  </div>
+</div>
 <script>
   const API_URL = 'https://script.google.com/macros/s/AKfycbzvUjB6aihW4SV_7bp9R9Dq4lXqHki3zU_eJHE6rRagt_0C2lxgAEugf55stBo2tL7t/exec';
   const SESSION_STORAGE_KEY = 'SIDARLING_SESSION_V1';
@@ -757,19 +805,63 @@ html_content = r'''<!DOCTYPE html>
     refreshDashboardData();
   }
 
+  let CURRENT_REVIEW_ID = null;
+
   function renderVerifikasiTable() {
     const pending = STATE.anggota.filter(a => a.status === 'MENUNGGU' || a.status === 'MENUNGGU_PEMBERHENTIAN');
-    document.getElementById('tbody-verifikasi').innerHTML = pending.map(a => `
-      <tr>
-        <td class="p-3"><b>${a.nama}</b><br><span class="text-slate-400">${a.nik}</span></td>
-        <td class="p-3">${a.kelurahan ? `${a.kelurahan}, ${a.kecamatan}` : `${a.kecamatan || '-'}`}</td>
-        <td class="p-3 font-semibold">${a.status}</td>
-        <td class="p-3">${a.alasan_pemberhentian || a.catatan || '-'}</td>
-        <td class="p-3 text-right space-x-1">
-          <button onclick="prosesVerifikasi('${a.id}', 'SETUJU')" class="bg-emerald-600 text-white px-2 py-1 rounded text-[10px] font-bold">Setujui</button>
-          <button onclick="prosesVerifikasi('${a.id}', 'TOLAK')" class="bg-red-600 text-white px-2 py-1 rounded text-[10px] font-bold">Tolak</button>
-        </td>
-      </tr>`).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400">Tidak ada usulan yang menunggu verifikasi.</td></tr>';
+    document.getElementById('tbody-verifikasi').innerHTML = pending.map(a => {
+      const encoded = encodeURIComponent(JSON.stringify(a));
+      return `
+        <tr class="hover:bg-slate-50">
+          <td class="p-3"><b>${a.nama}</b><br><span class="text-slate-400">${a.nik}</span></td>
+          <td class="p-3">${a.kelurahan ? `${a.kelurahan}, ${a.kecamatan}` : `${a.kecamatan || '-'}`}</td>
+          <td class="p-3 font-semibold">${a.status}</td>
+          <td class="p-3">${a.alasan_pemberhentian || a.catatan || '-'}</td>
+          <td class="p-3 text-right">
+            <button onclick="openReviewModalEncoded('${encoded}')" class="bg-gov hover:bg-blue-900 text-white px-3 py-1.5 rounded text-[11px] font-bold">
+              <i class="fa-solid fa-magnifying-glass"></i> Review & Putuskan
+            </button>
+          </td>
+        </tr>`;
+    }).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400">Tidak ada usulan yang menunggu verifikasi.</td></tr>';
+  }
+
+  function openReviewModalEncoded(encoded) {
+    const a = JSON.parse(decodeURIComponent(encoded));
+    CURRENT_REVIEW_ID = a.id;
+
+    document.getElementById('rev-foto').src = a.foto_url || './wali-kota.png';
+    document.getElementById('rev-status').textContent = a.status || 'MENUNGGU';
+    document.getElementById('rev-nama').textContent = a.nama || '-';
+    document.getElementById('rev-nik').textContent = a.nik || '-';
+    document.getElementById('rev-jenis').textContent = a.jenis === 'SATGAS_KECAMATAN' ? 'Satgas Kecamatan' : 'Satlinmas Kelurahan';
+    document.getElementById('rev-peran').textContent = a.peran_satlinmas || '-';
+    document.getElementById('rev-regu').textContent = a.regu || '-';
+    document.getElementById('rev-jk').textContent = a.jk === 'P' ? 'Perempuan' : 'Laki-laki';
+    document.getElementById('rev-ttl').textContent = `${a.tempat_lahir || '-'}, ${a.tanggal_lahir || '-'}`;
+    document.getElementById('rev-pendidikan').textContent = a.pendidikan || '-';
+    document.getElementById('rev-pekerjaan').textContent = a.pekerjaan || '-';
+    document.getElementById('rev-hp').textContent = a.hp || '-';
+    document.getElementById('rev-wilayah').textContent = a.kelurahan ? `${a.kelurahan}, ${a.kecamatan}` : `${a.kecamatan || '-'}`;
+    document.getElementById('rev-tmt').textContent = a.tmt_kerja || '-';
+    document.getElementById('rev-alamat').textContent = a.alamat || '-';
+    document.getElementById('rev-alasan').textContent = a.alasan_pemberhentian || a.catatan || 'Pengajuan pendaftaran personel baru.';
+
+    document.getElementById('btn-rev-setuju').onclick = async () => {
+      await prosesVerifikasi(CURRENT_REVIEW_ID, 'SETUJU');
+      closeReviewModal();
+    };
+    document.getElementById('btn-rev-tolak').onclick = async () => {
+      await prosesVerifikasi(CURRENT_REVIEW_ID, 'TOLAK');
+      closeReviewModal();
+    };
+
+    document.getElementById('review-modal').classList.remove('hidden');
+  }
+
+  function closeReviewModal() {
+    CURRENT_REVIEW_ID = null;
+    document.getElementById('review-modal').classList.add('hidden');
   }
 
   async function prosesVerifikasi(id, keputusan) {
@@ -1171,9 +1263,3 @@ html_content = r'''<!DOCTYPE html>
 </script>
 </body>
 </html>
-'''
-
-with open('index.html', 'w', encoding='utf-8') as f:
-    f.write(html_content)
-
-print("OK", len(html_content.splitlines()), len(html_content))
