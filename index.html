@@ -1274,7 +1274,14 @@
     document.getElementById('kta-peran').textContent = `${a.peran_satlinmas || '-'} • ${a.regu || '-'}`;
     document.getElementById('kta-wilayah').textContent = a.kelurahan ? `${a.kelurahan}, ${a.kecamatan}` : `${a.kecamatan || '-'}`;
     document.getElementById('kta-badge').textContent = 'STATUS: ' + (a.status || 'AKTIF');
-    document.getElementById('kta-foto').src = a.foto_url || './wali-kota.png';
+
+    const ktaFoto = document.getElementById('kta-foto');
+    ktaFoto.onerror = function() {
+      this.onerror = null;
+      this.removeAttribute('crossorigin');
+      this.src = './logo-linmas.png';
+    };
+    ktaFoto.src = normalizeFotoUrl(a.foto_url);
 
     const qrContainer = document.getElementById('kta-qrcode');
     qrContainer.innerHTML = '';
