@@ -826,11 +826,48 @@
     }).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400">Tidak ada usulan yang menunggu verifikasi.</td></tr>';
   }
 
+  function formatTanggalBersih(val) {
+    if (!val) return '-';
+    const s = String(val).trim();
+    const matchIso = s.match(/^(\d{4}-\d{2}-\d{2})/);
+    if (matchIso) {
+      const [y, m, d] = matchIso[1].split('-');
+      return `${d}-${m}-${y}`;
+    }
+    const dt = new Date(s);
+    if (!isNaN(dt.getTime())) {
+      const d = String(dt.getDate()).padStart(2, '0');
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const y = dt.getFullYear();
+      return `${d}-${m}-${y}`;
+    }
+    return s;
+  }
+
+  function normalizeFotoUrl(url) {
+    if (!url) return './logo-linmas.png';
+    const s = String(url).trim();
+    const driveMatch = s.match(/drive\.google\.com\/file\/d\/([^/]+)/) || s.match(/[?&]id=([^&]+)/);
+    if (driveMatch && driveMatch[1]) {
+      return `https://lh3.googleusercontent.com/d/${driveMatch[1]}`;
+    }
+    return s;
+  }
+
   function openReviewModalEncoded(encoded) {
     const a = JSON.parse(decodeURIComponent(encoded));
     CURRENT_REVIEW_ID = a.id;
 
-    document.getElementById('rev-foto').src = a.foto_url || './wali-kota.png';
+    const fotoEl = document.getElementById('rev-foto');
+    fotoEl.onerror = function() {
+      this.onerror = null;
+      this.src = './logo-linmas.png';
+    };
+    fotoEl.src = normalizeFotoUrl(a.foto_url);
+
+    const tglLahir = formatTanggalBersih(a.tanggal_lahir);
+    const tmtKerja = formatTanggalBersih(a.tmt_kerja);
+
     document.getElementById('rev-status').textContent = a.status || 'MENUNGGU';
     document.getElementById('rev-nama').textContent = a.nama || '-';
     document.getElementById('rev-nik').textContent = a.nik || '-';
@@ -838,12 +875,12 @@
     document.getElementById('rev-peran').textContent = a.peran_satlinmas || '-';
     document.getElementById('rev-regu').textContent = a.regu || '-';
     document.getElementById('rev-jk').textContent = a.jk === 'P' ? 'Perempuan' : 'Laki-laki';
-    document.getElementById('rev-ttl').textContent = `${a.tempat_lahir || '-'}, ${a.tanggal_lahir || '-'}`;
+    document.getElementById('rev-ttl').textContent = `${a.tempat_lahir || '-'}, ${tglLahir}`;
     document.getElementById('rev-pendidikan').textContent = a.pendidikan || '-';
     document.getElementById('rev-pekerjaan').textContent = a.pekerjaan || '-';
     document.getElementById('rev-hp').textContent = a.hp || '-';
     document.getElementById('rev-wilayah').textContent = a.kelurahan ? `${a.kelurahan}, ${a.kecamatan}` : `${a.kecamatan || '-'}`;
-    document.getElementById('rev-tmt').textContent = a.tmt_kerja || '-';
+    document.getElementById('rev-tmt').textContent = tmtKerja;
     document.getElementById('rev-alamat').textContent = a.alamat || '-';
     document.getElementById('rev-alasan').textContent = a.alasan_pemberhentian || a.catatan || 'Pengajuan pendaftaran personel baru.';
 
