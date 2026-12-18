@@ -26,11 +26,34 @@
       print-color-adjust: exact;
     }
     @media print {
-      body * { visibility: hidden; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      body.printing-kta #print-kta-area, body.printing-kta #print-kta-area * { visibility: visible; }
-      body.printing-kta #print-kta-area { position: fixed; left: 50%; top: 20px; transform: translateX(-50%); }
-      body.printing-sk #print-sk-area, body.printing-sk #print-sk-area * { visibility: visible; }
-      body.printing-sk #print-sk-area { position: fixed; left: 0; top: 0; width: 100%; padding: 12px; }
+      @page {
+        size: A4 landscape;
+        margin: 10mm;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body * { visibility: hidden; }
+      body.printing-kta #print-kta-area,
+      body.printing-kta #print-kta-area * { visibility: visible; }
+      body.printing-kta #print-kta-area {
+        position: fixed;
+        left: 50%;
+        top: 20px;
+        transform: translateX(-50%);
+      }
+      body.printing-sk #sk-modal,
+      body.printing-sk #print-sk-area,
+      body.printing-sk #print-sk-area * { visibility: visible; }
+      body.printing-sk #print-sk-area {
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        width: 100%;
+        max-width: 277mm;
+        box-sizing: border-box;
+      }
     }
   </style>
 </head>
@@ -469,7 +492,7 @@
               <p id="sk-tgl" class="whitespace-nowrap font-medium text-slate-800">Lubuk Linggau, -</p>
               <p id="sk-penandatangan" class="font-bold text-slate-900">Wali Kota Lubuk Linggau</p>
             </div>
-            <p id="sk-pejabat-nama" class="font-bold underline text-slate-900">H. Rachmat Hidayat, M.Ikom</p>
+            <p id="sk-pejabat-nama" class="font-bold underline text-slate-900">H. Rachmat Hidayat</p>
           </div>
         </div>
       </div>
@@ -531,6 +554,7 @@
     </div>
   </div>
 </div>
+
 <script>
   const API_URL = 'https://script.google.com/macros/s/AKfycbzvUjB6aihW4SV_7bp9R9Dq4lXqHki3zU_eJHE6rRagt_0C2lxgAEugf55stBo2tL7t/exec';
   const SESSION_STORAGE_KEY = 'SIDARLING_SESSION_V1';
@@ -980,13 +1004,6 @@
     return `Lubuk Linggau, ${valid.getDate()} ${bulan[valid.getMonth()]} ${valid.getFullYear()}`;
   }
 
-  function bersihkanKategoriPiagam(kategori, thn) {
-    const bersih = String(kategori || `Penghargaan ${thn} Tahun`)
-      .replace(/\s*\(\s*(Wali\s*Kota|Gubernur)\s*\)/gi, '')
-      .trim();
-    return bersih || `Penghargaan ${thn} Tahun`;
-  }
-
   function bukaSkPenghargaanEncoded(encoded) {
     const n = JSON.parse(decodeURIComponent(encoded));
     const kategoriRaw = String(n.kategori_penghargaan || '');
@@ -998,33 +1015,32 @@
       10
     );
 
-    const kategoriBersih = bersihkanKategoriPiagam(kategoriRaw, thn);
     const settings = (typeof STATE !== 'undefined' && STATE && STATE.settings) ? STATE.settings : {};
 
     let jabatanTtd = 'Wali Kota Lubuk Linggau';
     let namaPejabat = settings.walikota_nama || 'H. Rachmat Hidayat';
     let instansi1 = 'PEMERINTAH KOTA LUBUK LINGGAU';
     let instansi2 = 'PROVINSI SUMATERA SELATAN';
-    let isiPiagam = `Diberikan sebagai penghargaan atas pengabdian ${thn} tahun sebagai Anggota Satuan Pelindungan Masyarakat Kota Lubuk Linggau.`;
+    let isiPiagam = `Atas Pengabdian ${thn} Tahun Dalam Melaksanakan Tugas Sebagai Anggota Satuan Pelindungan Masyarakat Kota Lubuk Linggau.`;
 
     if (thn >= 30) {
       jabatanTtd = 'Gubernur Sumatera Selatan';
       namaPejabat = settings.gubernur_nama || 'H. Herman Deru';
       instansi1 = 'PEMERINTAH PROVINSI SUMATERA SELATAN';
       instansi2 = 'GUBERNUR SUMATERA SELATAN';
-      isiPiagam = 'Diberikan sebagai tanda kehormatan atas dedikasi dan pengabdian 30 tahun atau lebih sebagai Anggota Satuan Pelindungan Masyarakat di Kota Lubuk Linggau.';
+      isiPiagam = 'Atas Dedikasi dan Pengabdian 30 Tahun atau Lebih Dalam Melaksanakan Tugas Sebagai Anggota Satuan Pelindungan Masyarakat di Kota Lubuk Linggau.';
     } else if (thn >= 20) {
       jabatanTtd = 'Wali Kota Lubuk Linggau';
       namaPejabat = settings.walikota_nama || 'H. Rachmat Hidayat';
       instansi1 = 'PEMERINTAH KOTA LUBUK LINGGAU';
       instansi2 = 'PROVINSI SUMATERA SELATAN';
-      isiPiagam = 'Diberikan sebagai penghargaan atas pengabdian 20 tahun sebagai Anggota Satuan Pelindungan Masyarakat Kota Lubuk Linggau.';
+      isiPiagam = 'Atas Pengabdian 20 Tahun Dalam Melaksanakan Tugas Sebagai Anggota Satuan Pelindungan Masyarakat Kota Lubuk Linggau.';
     } else {
       jabatanTtd = 'Wali Kota Lubuk Linggau';
       namaPejabat = settings.walikota_nama || 'H. Rachmat Hidayat';
       instansi1 = 'PEMERINTAH KOTA LUBUK LINGGAU';
       instansi2 = 'PROVINSI SUMATERA SELATAN';
-      isiPiagam = 'Diberikan sebagai penghargaan atas pengabdian 10 tahun sebagai Anggota Satuan Pelindungan Masyarakat Kota Lubuk Linggau.';
+      isiPiagam = 'Atas Pengabdian 10 Tahun Dalam Melaksanakan Tugas Sebagai Anggota Satuan Pelindungan Masyarakat Kota Lubuk Linggau.';
     }
 
     const pemkotImg = document.getElementById('sk-pemkot-img');
@@ -1034,19 +1050,18 @@
 
     document.getElementById('sk-instansi-1').textContent = instansi1;
     document.getElementById('sk-instansi-2').textContent = instansi2;
-    document.getElementById('sk-penandatangan').textContent = jabatanTtd;
-    document.getElementById('sk-pejabat-nama').textContent = namaPejabat;
-    document.getElementById('sk-isi').textContent = isiPiagam;
-
     document.getElementById('sk-nomor').textContent = 'Nomor: ' + (n.penghargaan_sk || '-');
     document.getElementById('sk-nama').textContent = n.nama || '-';
-    document.getElementById('sk-nik').textContent = n.nik || '-';
-    document.getElementById('sk-kta').textContent = n.nomor_anggota || '-';
-    document.getElementById('sk-peran').textContent = `${n.peran_satlinmas || '-'} (${n.regu || '-'})`;
-    document.getElementById('sk-wilayah').textContent = n.kelurahan ? `${n.kelurahan}, ${n.kecamatan}` : `${n.kecamatan || '-'}`;
-    document.getElementById('sk-masakerja').textContent = n.masa_kerja_teks || `${thn} Tahun`;
-    document.getElementById('sk-pembuka').textContent = `Menetapkan ${kategoriBersih} kepada:`;
-    document.getElementById('sk-tgl').textContent = formatTanggalPiagamIndo(n.penghargaan_tgl || new Date());
+    document.getElementById('sk-identitas').textContent =
+      `NIK: ${n.nik || '-'} • No. KTA: ${n.nomor_anggota || '-'}`;
+    document.getElementById('sk-wilayah-peran').textContent =
+      `${n.peran_satlinmas || '-'} (${n.regu || '-'}) • ${n.kelurahan ? `${n.kelurahan}, ${n.kecamatan}` : (n.kecamatan || '-')}`;
+    document.getElementById('sk-isi').textContent = isiPiagam;
+    document.getElementById('sk-masa-info').textContent =
+      `Masa Pengabdian: ${n.masa_kerja_teks || `${thn} Tahun`}`;
+    document.getElementById('sk-tgl').textContent = formatTanggalPiagamIndo(new Date());
+    document.getElementById('sk-penandatangan').textContent = jabatanTtd;
+    document.getElementById('sk-pejabat-nama').textContent = namaPejabat;
 
     document.getElementById('sk-modal').classList.remove('hidden');
   }
@@ -1348,13 +1363,13 @@
     document.getElementById('kta-nama').textContent = a.nama || '-';
     document.getElementById('kta-peran').textContent = `${a.peran_satlinmas || '-'} • ${a.regu || '-'}`;
     document.getElementById('kta-wilayah').textContent = a.kelurahan ? `${a.kelurahan}, ${a.kecamatan}` : `${a.kecamatan || '-'}`;
-    document.getElementById('kta-badge').textContent = 'STATUS: ' + (a.status || 'AKTIF');
-const badgeEl = document.getElementById('kta-badge');
-const st = String(a.status || 'AKTIF').toUpperCase();
-badgeEl.textContent = 'STATUS: ' + st;
-badgeEl.className = st.includes('BERHENTI') || st.includes('NONAKTIF')
-  ? 'inline-block text-rose-300 text-[8.5px] font-extrabold tracking-wider uppercase'
-  : 'inline-block text-emerald-300 text-[8.5px] font-extrabold tracking-wider uppercase';
+
+    const badgeEl = document.getElementById('kta-badge');
+    const st = String(a.status || 'AKTIF').toUpperCase();
+    badgeEl.textContent = 'STATUS: ' + st;
+    badgeEl.className = st.includes('BERHENTI') || st.includes('NONAKTIF')
+      ? 'inline-block text-rose-300 text-[8.5px] font-extrabold tracking-wider uppercase'
+      : 'inline-block text-emerald-300 text-[8.5px] font-extrabold tracking-wider uppercase';
 
     const ktaFoto = document.getElementById('kta-foto');
     ktaFoto.onerror = function() {
