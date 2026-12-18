@@ -287,7 +287,7 @@
   </section>
 </div>
 
-<!-- MODAL LOGIN (WAJIB PASSWORD UNTUK SEMUA AKUN) -->
+<!-- MODAL LOGIN -->
 <div id="login-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
     <div class="flex justify-between items-center mb-4">
@@ -313,9 +313,9 @@
   <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-xl my-8">
     <div class="flex justify-between items-center mb-4">
       <h3 class="text-lg font-bold text-gov">Form Personel Linmas (Standar Kemendagri)</h3>
-      <button onclick="document.getElementById('anggota-modal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+      <button onclick="closeAnggotaModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
     </div>
-    <form onsubmit="submitAnggota(event)" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+    <form id="form-anggota" onsubmit="submitAnggota(event)" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
       <input type="hidden" id="f-id">
       <div><label class="font-semibold">Kategori</label>
         <select id="f-jenis" class="w-full border rounded p-2 mt-0.5"><option value="SATLINMAS_KELURAHAN">Satlinmas Kelurahan</option><option value="SATGAS_KECAMATAN">Satgas Kecamatan</option></select>
@@ -368,7 +368,7 @@
         <input type="hidden" id="f-foto-base64">
       </div>
       <div class="md:col-span-2 flex justify-end gap-2 pt-2">
-        <button type="button" onclick="document.getElementById('anggota-modal').classList.add('hidden')" class="px-4 py-2 border rounded-lg">Batal</button>
+        <button type="button" onclick="closeAnggotaModal()" class="px-4 py-2 border rounded-lg">Batal</button>
         <button type="submit" class="px-5 py-2 bg-gov text-white rounded-lg font-bold">Simpan Data</button>
       </div>
     </form>
@@ -585,7 +585,12 @@
     });
   }
 
-  function openLoginModal() { document.getElementById('login-modal').classList.remove('hidden'); }
+  function openLoginModal() {
+    document.getElementById('login-user').value = '';
+    document.getElementById('login-pass').value = '';
+    document.getElementById('login-wilayah-helper').value = '';
+    document.getElementById('login-modal').classList.remove('hidden');
+  }
   function closeLoginModal() { document.getElementById('login-modal').classList.add('hidden'); }
 
   async function doLogin(e) {
@@ -613,6 +618,7 @@
     document.getElementById('menu-nominasi').classList.toggle('hidden', !(r === 'ADMIN_TEKNIS' || r === 'ADMIN_PSDM' || r === 'PIMPINAN'));
     document.getElementById('syarat-linmas-box').classList.toggle('hidden', !(r === 'ADMIN_KECAMATAN' || r === 'ADMIN_KELURAHAN'));
     setDocSubTab('DOKUMEN');
+    resetAnggotaForm();
   }
 
   async function logout(callServer = true) {
@@ -620,7 +626,12 @@
       try { await apiPost({ action: 'logout', token: STATE.user.token }); } catch (err) {}
     }
     STATE.user = null;
+    STATE.anggota = [];
+    STATE.nominasi = [];
+    STATE.bankData = [];
     localStorage.removeItem(SESSION_STORAGE_KEY);
+    resetAnggotaForm();
+    document.getElementById('anggota-modal').classList.add('hidden');
     document.getElementById('dashboard-view').classList.add('hidden');
     document.getElementById('public-navbar').classList.remove('hidden');
     document.getElementById('landing-view').classList.remove('hidden');
@@ -724,6 +735,21 @@
           <button onclick="prosesVerifikasi('${a.id}', 'TOLAK')" class="bg-red-600 text-white px-2 py-1 rounded text-[10px] font-bold">Tolak</button>
         </td>
       </tr>`).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400">Tidak ada usulan yang menunggu verifikasi.</td></tr>';
+  }
+
+  async function prosesVerifikasi(id, keputusan) {
+    const skNo = keputusan === 'SETUJU' ? (prompt('Nomor SK (kosongkan untuk otomatis):') || '') : '';
+    const res = await apiPost({ action: 'verifikasiAnggota', id, keputusan, skNo });
+    alert((res && res.message) || 'Selesai.');
+    refreshDashboardData();
+  }
+
+  async function promptBerhenti(id) {
+    const alasan = prompt('Masukkan alasan pemberhentian:');
+    if (!alasan || !alasan.trim()) return;
+    const res = await apiPost({ action: 'ajukanPemberhentian', id, alasan: alasan.trim() });
+    alert((res && res.message) || 'Selesai.');
+    refreshDashboardData();
   }
 
   function renderNominasiTable() {
@@ -864,6 +890,27 @@
     reader.readAsDataURL(file);
   }
 
+  async function submitPengaturanBeranda(e) {
+    e.preventDefault();
+    const res = await apiPost({
+      action: 'saveBerandaSettings',
+      data: {
+        walikota_nama: document.getElementById('set-wali-nama').value.trim(),
+        walikota_foto: document.getElementById('set-wali-foto').value.trim(),
+        wakil_walikota_nama: document.getElementById('set-wakil-nama').value.trim(),
+        wakil_walikota_foto: document.getElementById('set-wakil-foto').value.trim(),
+        sambutan_teks: document.getElementById('set-sambutan').value.trim(),
+        kasat_nama: document.getElementById('set-kasat-nama').value.trim(),
+        kasat_jabatan: document.getElementById('set-kasat-jabatan').value.trim(),
+        kasat_foto: document.getElementById('set-kasat-foto').value.trim(),
+        arahan_teks: document.getElementById('set-arahan').value.trim(),
+        jumlah_penduduk: Number(document.getElementById('set-penduduk').value) || 241894
+      }
+    });
+    alert((res && res.message) || 'Selesai.');
+    loadPublicBootstrap();
+  }
+
   function renderCharts(aktifKuota) {
     const kecCounts = {};
     Object.keys(STATE.wilayah).forEach(k => kecCounts[k] = 0);
@@ -883,10 +930,34 @@
     });
   }
 
-  function openAnggotaModal() {
+  function resetAnggotaForm() {
+    const form = document.getElementById('form-anggota');
+    if (form) form.reset();
     document.getElementById('f-id').value = '';
+    document.getElementById('f-foto-input').value = '';
+    document.getElementById('f-foto-base64').value = '';
+    document.getElementById('foto-status').textContent = 'Opsional.';
+    document.getElementById('f-regu').disabled = false;
+    document.getElementById('f-kec').disabled = false;
+    document.getElementById('f-kel').disabled = false;
+    document.getElementById('f-kec').classList.remove('bg-slate-100');
+    document.getElementById('f-kel').classList.remove('bg-slate-100');
+
+    const role = STATE.user ? STATE.user.role : '';
+    document.getElementById('f-jenis').value = role === 'ADMIN_KECAMATAN' ? 'SATGAS_KECAMATAN' : 'SATLINMAS_KELURAHAN';
+    document.getElementById('f-peran').value = role === 'ADMIN_KECAMATAN' ? 'Anggota Satgas Linmas' : 'Anggota Satlinmas';
+    populateKelDropdown();
+  }
+
+  function openAnggotaModal() {
+    resetAnggotaForm();
     syncFormByPeranAndRole();
     document.getElementById('anggota-modal').classList.remove('hidden');
+  }
+
+  function closeAnggotaModal() {
+    resetAnggotaForm();
+    document.getElementById('anggota-modal').classList.add('hidden');
   }
 
   function syncFormByPeranAndRole() {
@@ -902,6 +973,8 @@
       reguSel.disabled = true;
       kecSel.disabled = false;
       kelSel.disabled = false;
+      kecSel.classList.remove('bg-slate-100');
+      kelSel.classList.remove('bg-slate-100');
       hint.textContent = 'Jabatan struktural ex-officio: Regu dikosongkan (-), Kecamatan & Kelurahan bebas dipilih.';
       hint.className = 'text-[10px] text-amber-700 font-semibold mt-0.5';
       return;
@@ -919,44 +992,64 @@
       kelSel.value = STATE.user.kelurahan;
       kecSel.disabled = true;
       kelSel.disabled = true;
+      kecSel.classList.add('bg-slate-100');
+      kelSel.classList.add('bg-slate-100');
     } else if (role === 'ADMIN_KECAMATAN') {
       kecSel.value = STATE.user.kecamatan;
       populateKelDropdown();
       kecSel.disabled = true;
       kelSel.disabled = false;
-    } else {
-      kecSel.disabled = false;
-      kelSel.disabled = false;
+      kecSel.classList.add('bg-slate-100');
+      kelSel.classList.remove('bg-slate-100');
     }
   }
 
   function handleFotoCompress(input) {
-    const file = input.files[0];
+    const file = input.files && input.files[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = function(e) {
+    reader.onload = function(ev) {
       const img = new Image();
       img.onload = function() {
         const canvas = document.createElement('canvas');
-        const maxW = 360;
-        canvas.width = maxW;
-        canvas.height = (img.height / img.width) * maxW;
-        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-        document.getElementById('f-foto-base64').value = canvas.toDataURL('image/jpeg', 0.78);
-        document.getElementById('foto-status').textContent = 'Foto siap diunggah.';
+        const maxW = 480;
+        const scale = Math.min(1, maxW / img.width);
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+        document.getElementById('f-foto-base64').value = dataUrl;
+        document.getElementById('foto-status').textContent = 'Foto siap diunggah (' + file.name + ').';
       };
-      img.src = e.target.result;
+      img.src = ev.target.result;
     };
     reader.readAsDataURL(file);
   }
 
   async function submitAnggota(e) {
     e.preventDefault();
+    const peran = document.getElementById('f-peran').value;
+    const struktural = isStrukturalPeran(peran);
+    let fotoUrl = document.getElementById('f-foto-base64').value || '';
+
+    if (fotoUrl.startsWith('data:')) {
+      const up = await apiPost({
+        action: 'uploadBase64ToDrive',
+        base64Data: fotoUrl,
+        fileName: 'kta_' + Date.now() + '.jpg',
+        mimeType: 'image/jpeg',
+        folderType: 'FOTO'
+      });
+      if (!up || !up.ok) return alert((up && up.message) || 'Gagal mengunggah foto.');
+      fotoUrl = up.file_url;
+    }
+
     const payload = {
-      id: document.getElementById('f-id').value,
+      id: document.getElementById('f-id').value.trim(),
       jenis: document.getElementById('f-jenis').value,
-      peran_satlinmas: document.getElementById('f-peran').value,
-      regu: document.getElementById('f-regu').value,
+      peran_satlinmas: peran,
+      regu: struktural ? '-' : document.getElementById('f-regu').value,
       nik: document.getElementById('f-nik').value.trim(),
       nama: document.getElementById('f-nama').value.trim(),
       jk: document.getElementById('f-jk').value,
@@ -969,55 +1062,29 @@
       tmt_kerja: document.getElementById('f-tmt').value,
       hp: document.getElementById('f-hp').value.trim(),
       alamat: document.getElementById('f-alamat').value.trim(),
-      foto_url: ''
+      foto_url: fotoUrl
     };
-    const b64 = document.getElementById('f-foto-base64').value;
-    if (b64) {
-      const up = await apiPost({ action: 'uploadBase64ToDrive', base64Data: b64, fileName: `foto_${payload.nik}.jpg`, mimeType: 'image/jpeg', folderType: 'FOTO' });
-      if (up && up.ok) payload.foto_url = up.file_url;
-    }
+
     const res = await apiPost({ action: 'saveAnggota', data: payload });
     alert((res && res.message) || 'Selesai.');
     if (res && res.ok) {
-      document.getElementById('anggota-modal').classList.add('hidden');
+      closeAnggotaModal();
       refreshDashboardData();
     }
   }
 
-  async function promptBerhenti(id) {
-    const alasan = prompt('Masukkan alasan pemberhentian (Pasal 25 ayat 5 Permendagri 26/2020):');
-    if (!alasan) return;
-    const res = await apiPost({ action: 'ajukanPemberhentian', id, alasan });
-    alert((res && res.message) || 'Selesai.');
-    refreshDashboardData();
-  }
-
-  async function prosesVerifikasi(id, keputusan) {
-    const skNo = keputusan === 'SETUJU' ? prompt('Masukkan Nomor SK (kosongkan untuk auto-generate):') : '';
-    const res = await apiPost({ action: 'verifikasiAnggota', id, keputusan, skNo });
-    alert((res && res.message) || 'Selesai.');
-    refreshDashboardData();
-  }
-
   function showKta(a) {
-    const struktural = isStrukturalPeran(a.peran_satlinmas);
-    document.getElementById('kta-nomor').textContent = a.nomor_anggota;
-    document.getElementById('kta-nama').textContent = a.nama;
-    document.getElementById('kta-peran').textContent = a.peran_satlinmas;
-    document.getElementById('kta-wilayah').textContent = `${a.kelurahan}, ${a.kecamatan}`;
-    const fotoEl = document.getElementById('kta-foto');
-    fotoEl.onerror = function() { this.onerror = null; this.src = './wali-kota.png'; };
-    fotoEl.src = a.foto_url || './wali-kota.png';
+    document.getElementById('kta-nomor').textContent = a.nomor_anggota || '-';
+    document.getElementById('kta-nama').textContent = a.nama || '-';
+    document.getElementById('kta-peran').textContent = `${a.peran_satlinmas || '-'} • ${a.regu || '-'}`;
+    document.getElementById('kta-wilayah').textContent = `${a.kelurahan || '-'}, ${a.kecamatan || '-'}`;
+    document.getElementById('kta-badge').textContent = 'STATUS: ' + (a.status || 'AKTIF');
+    document.getElementById('kta-foto').src = a.foto_url || './wali-kota.png';
 
-    const badge = document.getElementById('kta-badge');
-    badge.textContent = struktural ? 'STATUS: AKTIF • EX-OFFICIO' : 'STATUS: AKTIF';
-    badge.className = struktural
-      ? 'inline-block bg-amber-400 text-slate-950 px-2 py-0.5 rounded text-[7.5px] font-bold mt-1'
-      : 'inline-block bg-emerald-500 text-white px-2 py-0.5 rounded text-[7.5px] font-bold mt-1';
-
-    const qrBox = document.getElementById('kta-qrcode');
-    qrBox.innerHTML = '';
-    new QRCode(qrBox, { text: `${API_URL}?verify=${encodeURIComponent(a.nomor_anggota)}`, width: 58, height: 58 });
+    const qrContainer = document.getElementById('kta-qrcode');
+    qrContainer.innerHTML = '';
+    const verifyUrl = `${API_URL}?verify=${encodeURIComponent(a.nomor_anggota || a.id || '')}`;
+    new QRCode(qrContainer, { text: verifyUrl, width: 58, height: 58 });
     document.getElementById('kta-modal').classList.remove('hidden');
   }
 
@@ -1027,42 +1094,13 @@
     setTimeout(() => document.body.classList.remove('printing-kta'), 500);
   }
 
-  function downloadKtaPng() {
-    const card = document.getElementById('kta-card-el');
-    html2canvas(card, {
-      scale: 3,
-      useCORS: true,
-      allowTaint: false,
-      backgroundColor: null,
-      width: card.offsetWidth,
-      height: card.offsetHeight
-    }).then(canvas => {
-      const link = document.createElement('a');
-      link.download = `KTA_${document.getElementById('kta-nomor').textContent}.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-    }).catch(() => {
-      alert('Foto dari Google Drive memblokir ekspor PNG lintas domain. Gunakan Cetak / PDF atau simpan foto di repo.');
-    });
-  }
-
-  async function submitPengaturanBeranda(e) {
-    e.preventDefault();
-    const payload = {
-      walikota_nama: document.getElementById('set-wali-nama').value,
-      walikota_foto: document.getElementById('set-wali-foto').value,
-      wakil_walikota_nama: document.getElementById('set-wakil-nama').value,
-      wakil_walikota_foto: document.getElementById('set-wakil-foto').value,
-      sambutan_teks: document.getElementById('set-sambutan').value,
-      kasat_nama: document.getElementById('set-kasat-nama').value,
-      kasat_jabatan: document.getElementById('set-kasat-jabatan').value,
-      kasat_foto: document.getElementById('set-kasat-foto').value,
-      arahan_teks: document.getElementById('set-arahan').value,
-      jumlah_penduduk: document.getElementById('set-penduduk').value
-    };
-    const res = await apiPost({ action: 'saveBerandaSettings', data: payload });
-    alert((res && res.message) || 'Selesai.');
-    refreshDashboardData();
+  async function downloadKtaPng() {
+    const el = document.getElementById('kta-card-el');
+    const canvas = await html2canvas(el, { scale: 2, useCORS: true });
+    const link = document.createElement('a');
+    link.download = 'KTA_SIDARLING_' + (document.getElementById('kta-nomor').textContent || 'anggota') + '.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
   }
 </script>
 </body>
