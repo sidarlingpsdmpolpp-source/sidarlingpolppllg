@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+html_content = r'''<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
@@ -192,7 +192,7 @@
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
         <table class="w-full text-xs text-left">
           <thead class="bg-slate-100 text-slate-700 font-bold uppercase">
-            <tr><th class="p-3">No. KTA</th><th class="p-3">Nama / NIK</th><th class="p-3">Peran & Wilayah</th><th class="p-3">Masa Kerja</th><th class="p-3">Status</th><th class="p-3 text-right">Aksi</th></tr>
+            <tr><th class="p-3">No. KTA</th><th class="p-3">Nama / NIK</th><th class="p-3">Peran & Wilayah Kerja</th><th class="p-3">Masa Kerja</th><th class="p-3">Status</th><th class="p-3 text-right">Aksi</th></tr>
           </thead>
           <tbody id="tbody-anggota" class="divide-y divide-slate-200"></tbody>
         </table>
@@ -205,7 +205,7 @@
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
         <table class="w-full text-xs text-left">
           <thead class="bg-amber-50 text-amber-900 font-bold uppercase">
-            <tr><th class="p-3">No. KTA</th><th class="p-3">Nama</th><th class="p-3">Wilayah</th><th class="p-3">Masa Kerja</th><th class="p-3">Kategori</th><th class="p-3">Status SK</th><th class="p-3 text-right">Aksi</th></tr>
+            <tr><th class="p-3">No. KTA</th><th class="p-3">Nama</th><th class="p-3">Wilayah Kerja</th><th class="p-3">Masa Kerja</th><th class="p-3">Kategori</th><th class="p-3">Status SK</th><th class="p-3 text-right">Aksi</th></tr>
           </thead>
           <tbody id="tbody-nominasi" class="divide-y divide-slate-200"></tbody>
         </table>
@@ -218,7 +218,7 @@
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
         <table class="w-full text-xs text-left">
           <thead class="bg-slate-100 font-bold uppercase">
-            <tr><th class="p-3">Nama / NIK</th><th class="p-3">Wilayah</th><th class="p-3">Jenis Pengajuan</th><th class="p-3">Alasan / Catatan</th><th class="p-3 text-right">Keputusan</th></tr>
+            <tr><th class="p-3">Nama / NIK</th><th class="p-3">Wilayah Kerja</th><th class="p-3">Jenis Pengajuan</th><th class="p-3">Alasan / Catatan</th><th class="p-3 text-right">Keputusan</th></tr>
           </thead>
           <tbody id="tbody-verifikasi" class="divide-y divide-slate-200"></tbody>
         </table>
@@ -256,7 +256,7 @@
       <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto">
         <table class="w-full text-xs text-left">
           <thead class="bg-slate-100 font-bold uppercase">
-            <tr><th class="p-3">Jenis</th><th class="p-3">Nama File</th><th class="p-3">Wilayah</th><th class="p-3">Tanggal</th><th class="p-3 text-right">Aksi</th></tr>
+            <tr><th class="p-3">Jenis</th><th class="p-3">Nama File</th><th class="p-3">Wilayah Kerja</th><th class="p-3">Tanggal</th><th class="p-3 text-right">Aksi</th></tr>
           </thead>
           <tbody id="tbody-dokumen" class="divide-y divide-slate-200"></tbody>
         </table>
@@ -356,11 +356,11 @@
         </select>
       </div>
       <div><label class="font-semibold">Pekerjaan</label><input id="f-pekerjaan" class="w-full border rounded p-2 mt-0.5"></div>
-      <div><label class="font-semibold">Kecamatan (Domisili/Wilayah)</label><select id="f-kec" onchange="populateKelDropdown()" class="w-full border rounded p-2 mt-0.5"></select></div>
-      <div><label class="font-semibold">Kelurahan (Domisili/Wilayah)</label><select id="f-kel" class="w-full border rounded p-2 mt-0.5"></select></div>
+      <div><label class="font-semibold">Kecamatan (Wilayah Kerja)</label><select id="f-kec" onchange="populateKelDropdown()" class="w-full border rounded p-2 mt-0.5"></select></div>
+      <div><label class="font-semibold">Kelurahan (Wilayah Kerja)</label><select id="f-kel" class="w-full border rounded p-2 mt-0.5"></select></div>
       <div><label class="font-semibold">TMT Mulai Kerja</label><input id="f-tmt" type="date" required class="w-full border rounded p-2 mt-0.5"></div>
       <div><label class="font-semibold">No. HP</label><input id="f-hp" class="w-full border rounded p-2 mt-0.5"></div>
-      <div class="md:col-span-2"><label class="font-semibold">Alamat Lengkap (Jalan/RT/RW)</label><input id="f-alamat" required class="w-full border rounded p-2 mt-0.5"></div>
+      <div class="md:col-span-2"><label class="font-semibold">Alamat Lengkap (Domisili Real: Jalan/RT/RW)</label><input id="f-alamat" required class="w-full border rounded p-2 mt-0.5"></div>
       <div class="md:col-span-2">
         <label class="font-semibold">Unggah Pas Foto KTA (3:4)</label>
         <input id="f-foto-input" type="file" accept="image/*" onchange="handleFotoCompress(this)" class="w-full border rounded p-1.5 mt-0.5">
@@ -467,6 +467,7 @@
 <script>
   const API_URL = 'https://script.google.com/macros/s/AKfycbzvUjB6aihW4SV_7bp9R9Dq4lXqHki3zU_eJHE6rRagt_0C2lxgAEugf55stBo2tL7t/exec';
   const SESSION_STORAGE_KEY = 'SIDARLING_SESSION_V1';
+  const ACTIVE_TAB_KEY = 'SIDARLING_ACTIVE_TAB_V1';
 
   let STATE = {
     wilayah: {},
@@ -507,24 +508,36 @@
   }
 
   window.onload = async function() {
-    await loadPublicBootstrap();
     const saved = localStorage.getItem(SESSION_STORAGE_KEY);
+    let hasSession = false;
+
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
         if (parsed && parsed.token) {
+          hasSession = true;
           STATE.user = parsed;
+          document.getElementById('public-navbar').classList.add('hidden');
+          document.getElementById('landing-view').classList.add('hidden');
+          document.getElementById('dashboard-view').classList.remove('hidden');
+          enterDashboardUI(parsed);
+
+          await loadPublicBootstrap();
           const check = await apiPost({ action: 'getDashboardData' });
           if (check && check.ok) {
-            enterDashboardUI(parsed);
             applyDashboardPayload(check);
           } else {
             logout(false);
           }
+          return;
         }
       } catch (err) {
         logout(false);
       }
+    }
+
+    if (!hasSession) {
+      await loadPublicBootstrap();
     }
   };
 
@@ -575,10 +588,16 @@
     if (u) document.getElementById('login-user').value = u;
   }
 
-  function populateKelDropdown() {
+  function populateKelDropdown(includeEmpty = false) {
     const kec = document.getElementById('f-kec').value;
     const fkel = document.getElementById('f-kel');
     fkel.innerHTML = '';
+    if (includeEmpty) {
+      const emptyOpt = document.createElement('option');
+      emptyOpt.value = '';
+      emptyOpt.textContent = '-';
+      fkel.appendChild(emptyOpt);
+    }
     (STATE.wilayah[kec] || []).forEach(kel => {
       const opt = document.createElement('option');
       opt.value = kel; opt.textContent = kel; fkel.appendChild(opt);
@@ -601,9 +620,17 @@
     if (!res || !res.ok) return alert((res && res.message) || 'Login gagal.');
     STATE.user = res.user;
     localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(res.user));
+    localStorage.setItem(ACTIVE_TAB_KEY, 'tab-ringkasan');
     closeLoginModal();
     enterDashboardUI(res.user);
     refreshDashboardData();
+  }
+
+  function isTabAllowedForRole(tabId, role) {
+    if (tabId === 'tab-pengaturan') return role === 'ADMIN_TEKNIS';
+    if (tabId === 'tab-verifikasi') return role === 'ADMIN_TEKNIS' || role === 'ADMIN_PSDM';
+    if (tabId === 'tab-nominasi') return role === 'ADMIN_TEKNIS' || role === 'ADMIN_PSDM' || role === 'PIMPINAN';
+    return tabId === 'tab-ringkasan' || tabId === 'tab-anggota' || tabId === 'tab-bankdata';
   }
 
   function enterDashboardUI(user) {
@@ -619,6 +646,9 @@
     document.getElementById('syarat-linmas-box').classList.toggle('hidden', !(r === 'ADMIN_KECAMATAN' || r === 'ADMIN_KELURAHAN'));
     setDocSubTab('DOKUMEN');
     resetAnggotaForm();
+
+    const savedTab = localStorage.getItem(ACTIVE_TAB_KEY) || 'tab-ringkasan';
+    switchTab(isTabAllowedForRole(savedTab, r) ? savedTab : 'tab-ringkasan');
   }
 
   async function logout(callServer = true) {
@@ -630,6 +660,7 @@
     STATE.nominasi = [];
     STATE.bankData = [];
     localStorage.removeItem(SESSION_STORAGE_KEY);
+    localStorage.removeItem(ACTIVE_TAB_KEY);
     resetAnggotaForm();
     document.getElementById('anggota-modal').classList.add('hidden');
     document.getElementById('dashboard-view').classList.add('hidden');
@@ -639,8 +670,11 @@
   }
 
   function switchTab(id) {
+    const role = STATE.user ? STATE.user.role : '';
+    const targetTab = isTabAllowedForRole(id, role) ? id : 'tab-ringkasan';
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-    document.getElementById(id).classList.remove('hidden');
+    document.getElementById(targetTab).classList.remove('hidden');
+    if (STATE.user) localStorage.setItem(ACTIVE_TAB_KEY, targetTab);
   }
 
   async function refreshDashboardData() {
@@ -696,11 +730,12 @@
     document.getElementById('tbody-anggota').innerHTML = rows.map(a => {
       const struktural = isStrukturalPeran(a.peran_satlinmas);
       const encoded = encodeURIComponent(JSON.stringify(a));
+      const wilayahText = a.kelurahan ? `${a.kelurahan}, ${a.kecamatan}` : `${a.kecamatan || '-'}`;
       return `
         <tr class="hover:bg-slate-50">
           <td class="p-3 font-mono font-bold text-gov">${a.nomor_anggota || '-'}</td>
           <td class="p-3"><div class="font-bold">${a.nama}</div><div class="text-slate-400">${a.nik}</div></td>
-          <td class="p-3"><div>${a.peran_satlinmas}${struktural ? ' <span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[9px] font-bold">EX-OFFICIO</span>' : ''}</div><div class="text-slate-500">${a.kelurahan}, ${a.kecamatan}</div></td>
+          <td class="p-3"><div>${a.peran_satlinmas}${struktural ? ' <span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[9px] font-bold">EX-OFFICIO</span>' : ''}</div><div class="text-slate-500">${wilayahText}</div></td>
           <td class="p-3">${a.masa_kerja_teks || '0 Thn 0 Bln'}</td>
           <td class="p-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${a.status==='AKTIF'?'bg-emerald-100 text-emerald-800':'bg-amber-100 text-amber-800'}">${a.status}</span></td>
           <td class="p-3 text-right space-x-1">
@@ -727,7 +762,7 @@
     document.getElementById('tbody-verifikasi').innerHTML = pending.map(a => `
       <tr>
         <td class="p-3"><b>${a.nama}</b><br><span class="text-slate-400">${a.nik}</span></td>
-        <td class="p-3">${a.kelurahan}, ${a.kecamatan}</td>
+        <td class="p-3">${a.kelurahan ? `${a.kelurahan}, ${a.kecamatan}` : `${a.kecamatan || '-'}`}</td>
         <td class="p-3 font-semibold">${a.status}</td>
         <td class="p-3">${a.alasan_pemberhentian || a.catatan || '-'}</td>
         <td class="p-3 text-right space-x-1">
@@ -761,7 +796,7 @@
         <tr>
           <td class="p-3 font-mono font-bold">${n.nomor_anggota}</td>
           <td class="p-3 font-semibold">${n.nama}</td>
-          <td class="p-3">${n.kelurahan}, ${n.kecamatan}</td>
+          <td class="p-3">${n.kelurahan ? `${n.kelurahan}, ${n.kecamatan}` : `${n.kecamatan || '-'}`}</td>
           <td class="p-3">${n.masa_kerja_teks}</td>
           <td class="p-3"><span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold">${n.kategori_penghargaan}</span></td>
           <td class="p-3 font-bold ${disetujui ? 'text-emerald-700' : 'text-amber-700'}">${disetujui ? 'DISETUJUI' : 'MENUNGGU'}</td>
@@ -804,7 +839,7 @@
     document.getElementById('sk-nik').textContent = n.nik;
     document.getElementById('sk-kta').textContent = n.nomor_anggota || '-';
     document.getElementById('sk-peran').textContent = `${n.peran_satlinmas} (${n.regu || '-'})`;
-    document.getElementById('sk-wilayah').textContent = `${n.kelurahan}, ${n.kecamatan}`;
+    document.getElementById('sk-wilayah').textContent = n.kelurahan ? `${n.kelurahan}, ${n.kecamatan}` : `${n.kecamatan || '-'}`;
     document.getElementById('sk-masakerja').textContent = n.masa_kerja_teks;
     document.getElementById('sk-pembuka').textContent = `Menetapkan penghargaan ${n.kategori_penghargaan} kepada:`;
     document.getElementById('sk-tgl').textContent = 'Lubuk Linggau, ' + (n.penghargaan_tgl || new Date().toISOString().slice(0, 10));
@@ -840,7 +875,7 @@
       <tr>
         <td class="p-3 font-semibold">${b.jenis_dokumen || '-'}</td>
         <td class="p-3">${b.nama_file}</td>
-        <td class="p-3">${b.kelurahan || '-'}, ${b.kecamatan || '-'}</td>
+        <td class="p-3">${b.kelurahan ? `${b.kelurahan}, ${b.kecamatan}` : `${b.kecamatan || '-'}`}</td>
         <td class="p-3">${b.tanggal || '-'}</td>
         <td class="p-3 text-right">${b.file_url ? `<a href="${b.file_url}" target="_blank" class="bg-gov text-white px-2 py-1 rounded text-[10px] font-semibold">Buka</a>` : '-'}</td>
       </tr>`).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada file pada kategori ini.</td></tr>';
@@ -946,7 +981,7 @@
     const role = STATE.user ? STATE.user.role : '';
     document.getElementById('f-jenis').value = role === 'ADMIN_KECAMATAN' ? 'SATGAS_KECAMATAN' : 'SATLINMAS_KELURAHAN';
     document.getElementById('f-peran').value = role === 'ADMIN_KECAMATAN' ? 'Anggota Satgas Linmas' : 'Anggota Satlinmas';
-    populateKelDropdown();
+    populateKelDropdown(false);
   }
 
   function openAnggotaModal() {
@@ -967,41 +1002,60 @@
     const kelSel = document.getElementById('f-kel');
     const hint = document.getElementById('f-peran-hint');
     const struktural = isStrukturalPeran(peran);
+    const role = STATE.user ? STATE.user.role : '';
 
     if (struktural) {
       reguSel.value = '-';
       reguSel.disabled = true;
-      kecSel.disabled = false;
-      kelSel.disabled = false;
-      kecSel.classList.remove('bg-slate-100');
-      kelSel.classList.remove('bg-slate-100');
-      hint.textContent = 'Jabatan struktural ex-officio: Regu dikosongkan (-), Kecamatan & Kelurahan bebas dipilih.';
-      hint.className = 'text-[10px] text-amber-700 font-semibold mt-0.5';
-      return;
+    } else {
+      reguSel.disabled = false;
+      if (reguSel.value === '-') reguSel.value = 'Kesiapsiagaan & Kewaspadaan Dini';
     }
 
-    reguSel.disabled = false;
-    if (reguSel.value === '-') reguSel.value = 'Kesiapsiagaan & Kewaspadaan Dini';
-    hint.textContent = 'Masuk ke kuota anggota regu & rasio.';
-    hint.className = 'text-[10px] text-slate-500 mt-0.5';
-
-    const role = STATE.user ? STATE.user.role : '';
     if (role === 'ADMIN_KELURAHAN') {
       kecSel.value = STATE.user.kecamatan;
-      populateKelDropdown();
+      populateKelDropdown(false);
       kelSel.value = STATE.user.kelurahan;
       kecSel.disabled = true;
       kelSel.disabled = true;
       kecSel.classList.add('bg-slate-100');
       kelSel.classList.add('bg-slate-100');
-    } else if (role === 'ADMIN_KECAMATAN') {
-      kecSel.value = STATE.user.kecamatan;
-      populateKelDropdown();
-      kecSel.disabled = true;
-      kelSel.disabled = false;
-      kecSel.classList.add('bg-slate-100');
-      kelSel.classList.remove('bg-slate-100');
+      hint.textContent = struktural
+        ? 'Wilayah kerja terkunci ke kelurahan akun. Alamat rumah real diisi di Alamat Lengkap.'
+        : 'Masuk ke kuota anggota regu & rasio; wilayah kerja terkunci.';
+      hint.className = 'text-[10px] text-amber-700 font-semibold mt-0.5';
+      return;
     }
+
+    if (role === 'ADMIN_KECAMATAN') {
+      kecSel.value = STATE.user.kecamatan;
+      populateKelDropdown(struktural);
+      kecSel.disabled = true;
+      kecSel.classList.add('bg-slate-100');
+
+      if (struktural) {
+        kelSel.value = '';
+        kelSel.disabled = true;
+        kelSel.classList.add('bg-slate-100');
+        hint.textContent = 'Kecamatan terkunci & kelurahan dikosongkan untuk pimpinan struktural kecamatan.';
+        hint.className = 'text-[10px] text-amber-700 font-semibold mt-0.5';
+      } else {
+        kelSel.disabled = false;
+        kelSel.classList.remove('bg-slate-100');
+        hint.textContent = 'Masuk ke kuota anggota regu & rasio; kecamatan terkunci.';
+        hint.className = 'text-[10px] text-slate-500 mt-0.5';
+      }
+      return;
+    }
+
+    kecSel.disabled = false;
+    kelSel.disabled = false;
+    kecSel.classList.remove('bg-slate-100');
+    kelSel.classList.remove('bg-slate-100');
+    hint.textContent = struktural
+      ? 'Jabatan struktural ex-officio: Regu dikosongkan (-), pilih wilayah kerja sesuai SK.'
+      : 'Masuk ke kuota anggota regu & rasio.';
+    hint.className = struktural ? 'text-[10px] text-amber-700 font-semibold mt-0.5' : 'text-[10px] text-slate-500 mt-0.5';
   }
 
   function handleFotoCompress(input) {
@@ -1031,6 +1085,7 @@
     e.preventDefault();
     const peran = document.getElementById('f-peran').value;
     const struktural = isStrukturalPeran(peran);
+    const role = STATE.user ? STATE.user.role : '';
     let fotoUrl = document.getElementById('f-foto-base64').value || '';
 
     if (fotoUrl.startsWith('data:')) {
@@ -1045,6 +1100,17 @@
       fotoUrl = up.file_url;
     }
 
+    let kecamatan = document.getElementById('f-kec').value;
+    let kelurahan = document.getElementById('f-kel').value;
+
+    if (role === 'ADMIN_KELURAHAN') {
+      kecamatan = STATE.user.kecamatan;
+      kelurahan = STATE.user.kelurahan;
+    } else if (role === 'ADMIN_KECAMATAN') {
+      kecamatan = STATE.user.kecamatan;
+      if (struktural) kelurahan = '';
+    }
+
     const payload = {
       id: document.getElementById('f-id').value.trim(),
       jenis: document.getElementById('f-jenis').value,
@@ -1057,8 +1123,8 @@
       tanggal_lahir: document.getElementById('f-tgl').value,
       pendidikan: document.getElementById('f-pendidikan').value,
       pekerjaan: document.getElementById('f-pekerjaan').value.trim(),
-      kecamatan: document.getElementById('f-kec').value,
-      kelurahan: document.getElementById('f-kel').value,
+      kecamatan,
+      kelurahan,
       tmt_kerja: document.getElementById('f-tmt').value,
       hp: document.getElementById('f-hp').value.trim(),
       alamat: document.getElementById('f-alamat').value.trim(),
@@ -1077,7 +1143,7 @@
     document.getElementById('kta-nomor').textContent = a.nomor_anggota || '-';
     document.getElementById('kta-nama').textContent = a.nama || '-';
     document.getElementById('kta-peran').textContent = `${a.peran_satlinmas || '-'} • ${a.regu || '-'}`;
-    document.getElementById('kta-wilayah').textContent = `${a.kelurahan || '-'}, ${a.kecamatan || '-'}`;
+    document.getElementById('kta-wilayah').textContent = a.kelurahan ? `${a.kelurahan}, ${a.kecamatan}` : `${a.kecamatan || '-'}`;
     document.getElementById('kta-badge').textContent = 'STATUS: ' + (a.status || 'AKTIF');
     document.getElementById('kta-foto').src = a.foto_url || './wali-kota.png';
 
@@ -1105,3 +1171,9 @@
 </script>
 </body>
 </html>
+'''
+
+with open('index.html', 'w', encoding='utf-8') as f:
+    f.write(html_content)
+
+print("OK", len(html_content.splitlines()), len(html_content))
